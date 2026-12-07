@@ -1251,8 +1251,8 @@ function computeHourlySeries(om, cwaElements, loc, dateVal, diurnalRange, surfac
   return series;
 }
 
-function peakInWindow(om, cwaElements, loc, sunDate, slot, diurnalRange, surfaceAlt) {
-  const [a, b] = slot === 'sunrise' ? [-120, 60] : [-60, 120];
+function peakInWindow(om, cwaElements, loc, sunDate, slot, diurnalRange, surfaceAlt, range) {
+  const [a, b] = range || (slot === 'sunrise' ? [-120, 60] : [-60, 60]);
   const start = new Date(sunDate.getTime() + a * 60000);
   const end = new Date(sunDate.getTime() + b * 60000);
   const first = new Date(start); first.setMinutes(0, 0, 0);
@@ -1271,6 +1271,20 @@ function peakInWindow(om, cwaElements, loc, sunDate, slot, diurnalRange, surface
     if (p > q || (p === q && dist(r) < dist(best))) best = r;
   }
   return { best, hour: best.targetDate.getHours(), all };
+}
+
+function buildNightNote(headlineTotal, nightPk) {
+  const NIGHT_NOTE_MARGIN = 10;
+  if (!nightPk || !nightPk.best) return null;
+  const top = nightPk.best.scores[0];
+  if (top.total < headlineTotal + NIGHT_NOTE_MARGIN) return null;
+  return { hour: nightPk.hour, total: top.total, type: top.type };
+}
+
+function formatCloudBase(cloudBase, cloudTop) {
+  if (cloudTop == null || cloudBase == null) return null;
+  if (cloudTop === cloudBase) return `約 ${cloudBase}m（與雲頂同一層，僅單層飽和，厚度無法判斷）`;
+  return `約 ${cloudBase}m（厚度約 ${cloudTop - cloudBase}m）`;
 }
 
 async function runPrediction() {
@@ -1381,6 +1395,10 @@ async function runPrediction() {
         const s = pk.best;
         const winLabel = slot === 'sunrise' ? '日出前後' : '日落前後';
 
+        const nightNote = slot === 'sunset'
+          ? buildNightNote(s.scores[0].total, peakInWindow(om, cwaElements, loc, sunDate, slot, diurnalRange, surfaceAlt, [61, 180]))
+          : null;
+
         results.push({
           location: locName, timeLabel: `${fmtDate(s.targetDate)} ${winLabel}（峰值約${pad2(pk.hour)}:00）`,
           probability: s.scores[0].total, dominantType: s.scores[0].type,
@@ -1388,7 +1406,7 @@ async function runPrediction() {
           rh: s.rh, windSpeed: s.windSpeed, dewSpread: s.dewSpread, diurnalRange, precipProb: s.precipProb,
           temp: s.temp, dewPoint: s.dewPoint,
           cwaUsed: !!cwaElements, cwaNote: s.cwaNote, obsRef, hourlySeries,
-          sunriseHour: srHour, sunsetHour: ssHour, sunriseTime, sunsetTime,
+          sunriseHour: srHour, sunsetHour: ssHour, sunriseTime, sunsetTime, nightNote,
         });
       }
     }
@@ -1491,7 +1509,7 @@ function renderResult(results, narrative, dataSourceLog) {
     const p = r.probability;
     const c = getProbColor(p);
     html += `<tr>
-      <td><div class="loc-name">${r.location}</div><div class="loc-time">${r.timeLabel}</div><div class="loc-time">日出 ${r.sunriseTime} · 日落 ${r.sunsetTime}</div></td>
+      <td><div class="loc-name">${r.location}</div><div class="loc-time">${r.timeLabel}</div><div class="loc-time">日出 ${r.sunriseTime} · 日落 ${r.sunsetTime}</div>${r.nightNote ? `<div class="loc-time" style="color:var(--teal)">入夜後約${pad2(r.nightNote.hour)}:00升至${r.nightNote.total}%，可考慮拍琉璃光</div>` : ''}</td>
       <td><div class="bar-wrap"><div class="bar-track"><div class="bar-fill" style="width:${p}%;background:${c.fill}"></div></div><span class="bar-pct" style="color:${c.text}">${p}%</span></div><div class="loc-time">${r.dominantType}機制主導</div></td>
       <td><div class="note-text">氣溫${r.temp != null ? r.temp.toFixed(1) + '°C · ' : ''}露點${r.dewPoint != null ? r.dewPoint.toFixed(1) + '°C · ' : ''}濕度${r.rh}% · 風速${r.windSpeed}m/s · 露點差${r.dewSpread.toFixed(1)}°C${r.precipProb != null ? ' · 降雨機率' + r.precipProb + '%' : ''}${r.cwaUsed ? ' · <span style="color:var(--teal)">含CWA</span>' : ''}</div></td>
     </tr>`;
@@ -1531,8 +1549,7 @@ function renderResult(results, narrative, dataSourceLog) {
         ? `約 ${d.cloudTop}m（<span style="color:var(--red)">高於觀測點 ${Math.round(d.cloudTop - alt)}m</span>）`
         : `約 ${d.cloudTop}m（<span style="color:var(--green)">低於觀測點 ${Math.round(alt - d.cloudTop)}m</span>）`;
 
-    const cloudBaseText = (d.cloudTop == null || d.cloudTop === undefined) ? null
-      : `約 ${d.cloudBase}m（厚度約 ${d.cloudTop - d.cloudBase}m）`;
+    const cloudBaseText = formatCloudBase(d.cloudBase, d.cloudTop);
     html += `<div class="analysis-card">
       <div class="analysis-title">${r.location} · ${r.timeLabel.split(' ')[1] || ''}</div>
       <table class="metric-table">
@@ -1542,6 +1559,7 @@ function renderResult(results, narrative, dataSourceLog) {
         <tr><td>逆溫層底部</td><td>${inv.base != null ? inv.base + 'm（差' + inv.diff + 'm）' : '未偵測到'}</td></tr>
         <tr><td>觀測點海拔</td><td>${alt != null ? alt + 'm' : '—'}</td></tr>
         <tr><td>日出 / 日落</td><td>${r.sunriseTime} / ${r.sunsetTime}</td></tr>
+        ${r.nightNote ? `<tr><td>入夜後</td><td>約 ${pad2(r.nightNote.hour)}:00 升至 ${r.nightNote.total}%（${r.nightNote.type}，可考慮拍琉璃光）</td></tr>` : ''}
         <tr><td>推估雲頂高度</td><td>${cloudTopText}</td></tr>
         ${cloudBaseText ? `<tr><td>推估雲底高度</td><td>${cloudBaseText}</td></tr>` : ''}
         <tr><td>日夜溫差</td><td>${r.diurnalRange.toFixed(1)}°C</td></tr>
