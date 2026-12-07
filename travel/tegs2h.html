@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>旅遊行程 Excel / Google Sheet 轉互動式 HTML 產生器 v4.0</title>
+  <title>旅遊行程 Excel / 地圖選點自動排程 ➔ 互動式 HTML 產生器 v5.0</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
@@ -13,6 +13,8 @@
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lz-string@1.5.0/libs/lz-string.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
     body {
       font-family: 'Inter', 'Noto Sans TC', sans-serif;
@@ -79,13 +81,17 @@
         <div>
           <div class="flex flex-wrap items-center gap-2">
             <h1 class="font-bold text-base sm:text-lg tracking-tight">旅遊行程表 → 互動式 HTML 產生器</h1>
-            <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-semibold">v4.1 動態調度＋SOS應急版</span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-semibold">v5.0 地圖選點自動排程版</span>
           </div>
           <p class="text-xs text-slate-400 hidden sm:block">3秒大字精簡卡片・防呆紅黃警示標籤・底部單手導覽列・LINE 免傳檔分享・多人分帳與日文問路卡</p>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <button id="btnQuickOpenPlanner" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-extrabold bg-indigo-500 hover:bg-indigo-400 text-white shadow transition">
+          <i data-lucide="map" class="w-4 h-4"></i>
+          <span>🗺️ 地圖選點排行程</span>
+        </button>
         <button id="btnQuickOpenSos" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-extrabold bg-rose-600 hover:bg-rose-500 text-white shadow transition">
           <i data-lucide="siren" class="w-4 h-4"></i>
           <span>🚨 SOS 緊急／遺失物卡</span>
@@ -176,6 +182,11 @@
             </button>
           </div>
         </div>
+
+        <button id="btnSidebarOpenPlanner" type="button" class="w-full py-2.5 px-3 rounded-xl text-xs font-extrabold bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white shadow-xs flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="map-pin" class="w-4 h-4"></i>
+          <span>✨ 沒寫 Excel？直接用地圖選點自動排行程！</span>
+        </button>
 
         <div id="importStatusBox" class="rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2.5 flex items-start gap-2.5">
           <i data-lucide="circle-check" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
@@ -291,7 +302,7 @@
               <div class="space-y-1">
                 <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-white/90 text-[11px] font-semibold">
                   <i data-lucide="plane" class="w-3.5 h-3.5"></i>
-                  <span>Interactive Travel Companion v4.1</span>
+                  <span>Interactive Travel Companion v5.0</span>
                 </div>
                 <h2 id="previewTitle" class="text-lg sm:text-2xl font-black tracking-tight">日本東京・鎌倉・箱根經典四日遊（公開示範範本）</h2>
                 <p id="previewSubtitle" class="text-xs sm:text-sm text-white/80">Day 1 – Day 4 (週五至週一)｜東京淺草晴空塔・鎌倉江之島・箱根蘆之湖溫泉之旅</p>
@@ -336,6 +347,10 @@
             <button type="button" data-preview-tab="itinerary" class="preview-tab-btn border-b-2 border-blue-600 text-blue-600 font-bold text-xs px-2.5 py-3 flex items-center gap-1 shrink-0 transition">
               <i data-lucide="calendar" class="w-4 h-4"></i>
               <span>每日行程</span>
+            </button>
+            <button type="button" data-preview-tab="planner" class="preview-tab-btn border-b-2 border-transparent text-indigo-700 hover:text-indigo-900 font-extrabold text-xs px-2.5 py-3 flex items-center gap-1 shrink-0 transition">
+              <i data-lucide="map" class="w-4 h-4"></i>
+              <span>地圖排程</span>
             </button>
             <button type="button" data-preview-tab="transport" class="preview-tab-btn border-b-2 border-transparent text-slate-600 hover:text-slate-900 font-medium text-xs px-2.5 py-3 flex items-center gap-1 shrink-0 transition">
               <i data-lucide="train" class="w-4 h-4"></i>
@@ -700,6 +715,138 @@
                     <p class="text-xs font-black text-sky-300 mt-1">+886-800-085-095</p>
                   </div>
                 </div>
+              </div>
+            </div>
+
+            <!-- Panel 8 (v5.0): Interactive Map Spot Picker & Smart Auto-Scheduler -->
+            <div id="panelPlanner" class="hidden space-y-4">
+              <!-- Intro Banner -->
+              <div class="bg-gradient-to-r from-indigo-900 via-blue-900 to-slate-900 text-white rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-full bg-indigo-500/30 text-indigo-200 border border-indigo-400/40 text-[11px] font-extrabold">v5.0 免費開源地圖排程引擎</span>
+                  </div>
+                  <h3 class="font-black text-base sm:text-lg mt-1">🗺️ 地圖選點・自動順路排行程（免填 Excel）</h3>
+                  <p class="text-xs text-slate-300 mt-0.5">點擊地圖插旗、搜尋地名、或貼上 Google Maps 網址加入口袋景點，由程式自動「分天聚類＋順路排序＋推算時間」，排完一鍵轉成隨身手冊與 Excel！</p>
+                </div>
+              </div>
+
+              <!-- Quick Preset Loader & Spot Adder -->
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3 shadow-2xs">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold text-slate-800">步驟 1：加入想去的景點（可搜尋、貼 Google Maps 網址或直接點擊下方地圖）</span>
+                  <div class="flex flex-wrap gap-1.5">
+                    <button type="button" data-planner-preset="tokyo" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 transition">🗼 載入東京經典 9 景點</button>
+                    <button type="button" data-planner-preset="kansai" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 transition">⛩️ 載入京阪神 8 景點</button>
+                    <button id="btnPlannerClearAll" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-600 transition">🗑️ 清空口袋</button>
+                  </div>
+                </div>
+
+                <!-- Search or Paste Google Maps URL -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                  <div class="sm:col-span-6 flex gap-1.5">
+                    <input id="inputPlannerSearch" type="text" placeholder="搜尋日本/台灣景點（如：清水寺、東京鐵塔）..." class="flex-1 text-xs rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                    <button id="btnPlannerSearch" type="button" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white shrink-0 transition">🔍 搜尋</button>
+                  </div>
+                  <div class="sm:col-span-6 flex gap-1.5">
+                    <input id="inputPlannerGmapUrl" type="url" placeholder="或貼上 Google Maps 網址（自動擷取 @經緯度）..." class="flex-1 text-xs rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                    <button id="btnPlannerParseGmap" type="button" class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shrink-0 transition">📌 解析加入</button>
+                  </div>
+                </div>
+
+                <!-- Search Results Dropdown Box -->
+                <div id="plannerSearchResults" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-2 space-y-1 max-h-40 overflow-y-auto"></div>
+
+                <!-- Interactive Leaflet Map (Explicit height for clean rendering) -->
+                <div class="relative rounded-2xl overflow-hidden border-2 border-slate-200 shadow-inner">
+                  <div id="plannerMap" style="height: 320px; width: 100%; z-index: 1;"></div>
+                  <div class="bg-slate-900/85 text-white text-[11px] px-3 py-1.5 flex flex-wrap items-center justify-between gap-2">
+                    <span>👆 提示：直接<strong>點擊地圖任意位置</strong>即可自動帶入座標新增景點；排程後地圖會以不同顏色連線顯示每日動線。</span>
+                    <span id="plannerCoordReadout" class="font-mono text-amber-300">點擊地圖取點</span>
+                  </div>
+                </div>
+
+                <!-- Manual / Clicked Pin Quick Add Form -->
+                <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 grid grid-cols-2 sm:grid-cols-12 gap-2 items-end">
+                  <div class="col-span-2 sm:col-span-3">
+                    <label for="inputSpotName" class="block text-[11px] font-bold text-slate-600 mb-1">景點名稱</label>
+                    <input id="inputSpotName" type="text" placeholder="例如：東京鐵塔" class="w-full text-xs rounded-lg border border-slate-300 px-2.5 py-1.5 bg-white" />
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label for="selectSpotCat" class="block text-[11px] font-bold text-slate-600 mb-1">類型</label>
+                    <select id="selectSpotCat" class="w-full text-xs rounded-lg border border-slate-300 px-2 py-1.5 bg-white">
+                      <option value="景點">🏛️ 景點</option>
+                      <option value="餐廳">🍽️ 餐廳</option>
+                      <option value="住宿">🏨 住宿</option>
+                    </select>
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label for="selectSpotPref" class="block text-[11px] font-bold text-slate-600 mb-1">時段偏好</label>
+                    <select id="selectSpotPref" class="w-full text-xs rounded-lg border border-slate-300 px-2 py-1.5 bg-white">
+                      <option value="any">不限時段</option>
+                      <option value="morning">🌅 限上午</option>
+                      <option value="lunch">☀️ 午餐正餐</option>
+                      <option value="evening">🌃 傍晚/夜景</option>
+                      <option value="dinner">🍽️ 晚餐正餐</option>
+                    </select>
+                  </div>
+                  <div class="sm:col-span-1">
+                    <label for="selectSpotDur" class="block text-[11px] font-bold text-slate-600 mb-1">停留</label>
+                    <select id="selectSpotDur" class="w-full text-xs rounded-lg border border-slate-300 px-1.5 py-1.5 bg-white">
+                      <option value="60">1h</option>
+                      <option value="90" selected>1.5h</option>
+                      <option value="120">2h</option>
+                      <option value="180">3h</option>
+                    </select>
+                  </div>
+                  <div class="col-span-2 sm:col-span-2">
+                    <label for="inputSpotCoords" class="block text-[11px] font-bold text-slate-600 mb-1">經緯度 (點擊地圖自動帶入)</label>
+                    <input id="inputSpotCoords" type="text" placeholder="35.6586, 139.7454" class="w-full text-xs font-mono rounded-lg border border-slate-300 px-2 py-1.5 bg-white" />
+                  </div>
+                  <div class="col-span-2 sm:col-span-2">
+                    <button id="btnAddPlannerSpot" type="button" class="w-full py-1.5 px-3 rounded-lg text-xs font-extrabold bg-indigo-600 hover:bg-indigo-500 text-white shadow-2xs transition">＋ 加入口袋</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Pocket Spots List + Auto-Schedule Parameters -->
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3 shadow-2xs">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h4 class="font-black text-sm text-slate-900">步驟 2：口袋景點清單（共 <span id="plannerSpotCount">0</span> 個地點）</h4>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <label class="text-xs font-bold text-slate-600 flex items-center gap-1">
+                      <span>天數：</span>
+                      <select id="selectPlannerDays" class="text-xs rounded-lg border border-slate-300 px-2 py-1 bg-white font-bold">
+                        <option value="2">2 天</option>
+                        <option value="3" selected>3 天</option>
+                        <option value="4">4 天</option>
+                        <option value="5">5 天</option>
+                      </select>
+                    </label>
+                    <label class="text-xs font-bold text-slate-600 flex items-center gap-1">
+                      <span>出發：</span>
+                      <input id="inputPlannerStartTime" type="time" value="09:00" class="text-xs font-mono rounded-lg border border-slate-300 px-2 py-1 bg-white font-bold" />
+                    </label>
+                    <button id="btnRunAutoSchedule" type="button" class="px-4 py-2 rounded-xl text-xs font-black bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow transition">
+                      ✨ 一鍵自動分天＋順路排程
+                    </button>
+                  </div>
+                </div>
+                <div id="plannerPocketList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-56 overflow-y-auto custom-scrollbar"></div>
+              </div>
+
+              <!-- Auto-Scheduled Output & One-Click Apply to Handbook -->
+              <div id="plannerResultSection" class="hidden bg-emerald-50/60 rounded-2xl border-2 border-emerald-300 p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h4 class="font-black text-sm text-emerald-950">步驟 3：自動排程預覽（可上下微調順序，滿意後一鍵套用！）</h4>
+                    <p class="text-[11px] text-emerald-800">已依地理距離分群並考量「限上午／正餐／夜景」偏好自動推算各站時間與移動緩衝。</p>
+                  </div>
+                  <button id="btnApplyScheduleToApp" type="button" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-black bg-slate-900 hover:bg-slate-800 text-white shadow transition">
+                    🚀 一鍵套用至隨身手冊＆可匯出 Excel
+                  </button>
+                </div>
+                <div id="plannerScheduledDaysBox" class="space-y-3"></div>
               </div>
             </div>
 
@@ -1504,10 +1651,17 @@
           : "bottom-tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-900 font-semibold transition";
       });
 
-      ["itinerary", "transport", "split", "wallet", "links", "checklist", "sos"].forEach(k => {
+      ["itinerary", "planner", "transport", "split", "wallet", "links", "checklist", "sos"].forEach(k => {
         const panel = document.getElementById("panel" + k.charAt(0).toUpperCase() + k.slice(1));
         if (panel) panel.classList.toggle("hidden", k !== activePreviewTab);
       });
+      if (activePreviewTab === "planner") {
+        setTimeout(() => {
+          initPlannerMap();
+          if (plannerMapInstance) plannerMapInstance.invalidateSize();
+          renderPlannerMapLayers();
+        }, 120);
+      }
     }
 
     async function refreshOpenMeteoWeather() {
@@ -2372,6 +2526,377 @@
       });
     }
 
+    // =========================================================================
+    // v5.0 Interactive Map Spot Picker & Smart Auto-Scheduler Engine
+    // =========================================================================
+    const PLANNER_PRESETS = {
+      tokyo: [
+        { id: "sp_1", name: "淺草寺 雷門", cat: "景點", pref: "morning", dur: 90, lat: 35.7148, lng: 139.7967 },
+        { id: "sp_2", name: "東京晴空塔", cat: "景點", pref: "evening", dur: 120, lat: 35.7101, lng: 139.8107 },
+        { id: "sp_3", name: "上野阿美橫丁", cat: "餐廳", pref: "lunch", dur: 90, lat: 35.7090, lng: 139.7745 },
+        { id: "sp_4", name: "明治神宮", cat: "景點", pref: "morning", dur: 90, lat: 35.6764, lng: 139.6993 },
+        { id: "sp_5", name: "澀谷 SHIBUYA SKY", cat: "景點", pref: "evening", dur: 90, lat: 35.6585, lng: 139.7022 },
+        { id: "sp_6", name: "表參道・原宿商圈", cat: "景點", pref: "any", dur: 120, lat: 35.6652, lng: 139.7125 },
+        { id: "sp_7", name: "築地場外市場", cat: "餐廳", pref: "morning", dur: 90, lat: 35.6655, lng: 139.7707 },
+        { id: "sp_8", name: "東京鐵塔", cat: "景點", pref: "evening", dur: 90, lat: 35.6586, lng: 139.7454 },
+        { id: "sp_9", name: "銀座中央通美食", cat: "餐廳", pref: "dinner", dur: 90, lat: 35.6717, lng: 139.7649 }
+      ],
+      kansai: [
+        { id: "ks_1", name: "清水寺", cat: "景點", pref: "morning", dur: 120, lat: 34.9949, lng: 135.7850 },
+        { id: "ks_2", name: "伏見稻荷大社", cat: "景點", pref: "morning", dur: 120, lat: 34.9671, lng: 135.7727 },
+        { id: "ks_3", name: "錦市場美食", cat: "餐廳", pref: "lunch", dur: 90, lat: 35.0050, lng: 135.7649 },
+        { id: "ks_4", name: "祇園花見小路", cat: "景點", pref: "evening", dur: 90, lat: 35.0037, lng: 135.7751 },
+        { id: "ks_5", name: "大阪城天守閣", cat: "景點", pref: "morning", dur: 120, lat: 34.6873, lng: 135.5262 },
+        { id: "ks_6", name: "黑門市場", cat: "餐廳", pref: "lunch", dur: 90, lat: 34.6656, lng: 135.5065 },
+        { id: "ks_7", name: "道頓堀・心齋橋", cat: "餐廳", pref: "dinner", dur: 120, lat: 34.6687, lng: 135.5013 },
+        { id: "ks_8", name: "梅田藍天大廈夜景", cat: "景點", pref: "evening", dur: 90, lat: 34.7052, lng: 135.4896 }
+      ]
+    };
+
+    const DAY_ROUTE_COLORS = ["#2563eb", "#059669", "#d97706", "#e11d48", "#7c3aed"];
+
+    let plannerSpots = JSON.parse(JSON.stringify(PLANNER_PRESETS.tokyo));
+    let plannerScheduledDays = []; // Array of arrays of spot objects with computed startTime & travelMins
+    let plannerMapInstance = null;
+    let plannerLayerGroup = null;
+
+    function haversineKm(lat1, lng1, lat2, lng2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLng = (lng2 - lng1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function initPlannerMap() {
+      if (plannerMapInstance || typeof L === "undefined") return;
+      const mapEl = document.getElementById("plannerMap");
+      if (!mapEl) return;
+      plannerMapInstance = L.map("plannerMap").setView([35.6812, 139.7671], 12);
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+        attribution: "Tiles &copy; Esri &mdash; ArcGIS World Street Map",
+        maxZoom: 18
+      }).addTo(plannerMapInstance);
+      plannerLayerGroup = L.layerGroup().addTo(plannerMapInstance);
+
+      plannerMapInstance.on("click", (e) => {
+        const lat = e.latlng.lat.toFixed(4);
+        const lng = e.latlng.lng.toFixed(4);
+        document.getElementById("inputSpotCoords").value = `${lat}, ${lng}`;
+        document.getElementById("plannerCoordReadout").textContent = `已取點：${lat}, ${lng}`;
+        showToast(`已帶入地圖座標 (${lat}, ${lng})，輸入名稱後按「＋ 加入口袋」即可！`);
+      });
+    }
+
+    function renderPlannerMapLayers() {
+      if (!plannerMapInstance || !plannerLayerGroup) return;
+      plannerLayerGroup.clearLayers();
+      const bounds = [];
+
+      if (plannerScheduledDays.length > 0) {
+        plannerScheduledDays.forEach((dayList, dIdx) => {
+          const color = DAY_ROUTE_COLORS[dIdx % DAY_ROUTE_COLORS.length];
+          const latlngs = [];
+          dayList.forEach((sp, sIdx) => {
+            latlngs.push([sp.lat, sp.lng]);
+            bounds.push([sp.lat, sp.lng]);
+            const marker = L.circleMarker([sp.lat, sp.lng], {
+              radius: 9,
+              fillColor: color,
+              color: "#ffffff",
+              weight: 2.5,
+              opacity: 1,
+              fillOpacity: 0.95
+            }).addTo(plannerLayerGroup);
+            marker.bindPopup(`<strong>Day ${dIdx + 1}・#${sIdx + 1} ${escapeHtml(sp.name)}</strong><br/>🕒 ${escapeHtml(sp.startTime || "")}（停留 ${sp.dur} 分）`);
+          });
+          if (latlngs.length > 1) {
+            L.polyline(latlngs, { color, weight: 4, opacity: 0.8, dashArray: "6, 6" }).addTo(plannerLayerGroup);
+          }
+        });
+      } else {
+        plannerSpots.forEach((sp, idx) => {
+          bounds.push([sp.lat, sp.lng]);
+          const marker = L.circleMarker([sp.lat, sp.lng], {
+            radius: 8,
+            fillColor: "#4f46e5",
+            color: "#ffffff",
+            weight: 2,
+            fillOpacity: 0.9
+          }).addTo(plannerLayerGroup);
+          marker.bindPopup(`<strong>#${idx + 1} ${escapeHtml(sp.name)}</strong><br/>${escapeHtml(sp.cat)}・停留 ${sp.dur} 分`);
+        });
+      }
+
+      if (bounds.length > 0) {
+        plannerMapInstance.fitBounds(bounds, { padding: [30, 30], maxZoom: 14 });
+      }
+    }
+
+    function renderPlannerPocket() {
+      document.getElementById("plannerSpotCount").textContent = String(plannerSpots.length);
+      const box = document.getElementById("plannerPocketList");
+      const prefLabels = { any: "不限", morning: "🌅 限上午", lunch: "☀️ 午餐", evening: "🌃 夜景", dinner: "🍽️ 晚餐" };
+      if (!plannerSpots.length) {
+        box.innerHTML = `<div class="col-span-2 text-center py-6 text-xs text-slate-400">口袋清單目前為空，請搜尋景點、點擊地圖或點擊上方「載入東京/京阪神景點」體驗！</div>`;
+      } else {
+        box.innerHTML = plannerSpots.map((sp, idx) => `
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 font-extrabold text-[10px]">${escapeHtml(sp.cat)}</span>
+                <span class="font-bold text-slate-900 truncate">${escapeHtml(sp.name)}</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-0.5">${prefLabels[sp.pref] || "不限"} ・ 停留 ${sp.dur} 分 ・ <span class="font-mono">${sp.lat.toFixed(3)},${sp.lng.toFixed(3)}</span></p>
+            </div>
+            <button type="button" data-del-spot="${idx}" class="text-slate-400 hover:text-rose-600 font-bold px-2 py-1 shrink-0">✕</button>
+          </div>
+        `).join("");
+        box.querySelectorAll("[data-del-spot]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            plannerSpots.splice(parseInt(btn.getAttribute("data-del-spot"), 10), 1);
+            plannerScheduledDays = [];
+            document.getElementById("plannerResultSection").classList.add("hidden");
+            renderPlannerPocket();
+            renderPlannerMapLayers();
+          });
+        });
+      }
+    }
+
+    // Pure-JS Geographic K-Means Clustering + Preference-Aware Nearest Neighbor TSP
+    function runSmartAutoSchedule() {
+      if (plannerSpots.length === 0) {
+        showToast("請先加入至少 1 個景點再排程！");
+        return;
+      }
+      const numDays = Math.min(parseInt(document.getElementById("selectPlannerDays").value, 10) || 3, plannerSpots.length);
+      const startTimeStr = document.getElementById("inputPlannerStartTime").value || "09:00";
+
+      // 1. Initialize K centroids evenly along sorted longitude/latitude (deterministic & clean)
+      const sortedByGeo = [...plannerSpots].sort((a, b) => (a.lng + a.lat) - (b.lng + b.lat));
+      const centroids = [];
+      for (let k = 0; k < numDays; k++) {
+        const idx = Math.min(sortedByGeo.length - 1, Math.floor(((k + 0.5) * sortedByGeo.length) / numDays));
+        centroids.push({ lat: sortedByGeo[idx].lat, lng: sortedByGeo[idx].lng });
+      }
+
+      // 2. K-Means iterations (8 rounds) with soft capacity balancing
+      let clusters = Array.from({ length: numDays }, () => []);
+      const maxPerDay = Math.ceil(plannerSpots.length / numDays) + 1;
+      for (let iter = 0; iter < 8; iter++) {
+        clusters = Array.from({ length: numDays }, () => []);
+        plannerSpots.forEach(sp => {
+          let bestK = 0;
+          let bestScore = Infinity;
+          for (let k = 0; k < numDays; k++) {
+            const dist = haversineKm(sp.lat, sp.lng, centroids[k].lat, centroids[k].lng);
+            const loadPenalty = clusters[k].length >= maxPerDay ? 12 : 0;
+            if (dist + loadPenalty < bestScore) {
+              bestScore = dist + loadPenalty;
+              bestK = k;
+            }
+          }
+          clusters[bestK].push({ ...sp });
+        });
+        for (let k = 0; k < numDays; k++) {
+          if (clusters[k].length > 0) {
+            centroids[k].lat = clusters[k].reduce((s, p) => s + p.lat, 0) / clusters[k].length;
+            centroids[k].lng = clusters[k].reduce((s, p) => s + p.lng, 0) / clusters[k].length;
+          }
+        }
+      }
+
+      // 3. Within each day, sort by time-preference buckets + Nearest Neighbor TSP
+      const prefRank = { morning: 1, any: 2, lunch: 2, evening: 3, dinner: 4 };
+      plannerScheduledDays = clusters.filter(c => c.length > 0).map(daySpots => {
+        const morningGroup = daySpots.filter(s => s.pref === "morning");
+        const middleGroup = daySpots.filter(s => s.pref === "any" || s.pref === "lunch");
+        const lateGroup = daySpots.filter(s => s.pref === "evening" || s.pref === "dinner").sort((a, b) => prefRank[a.pref] - prefRank[b.pref]);
+
+        const sortChain = (list, anchor) => {
+          const rem = [...list];
+          const out = [];
+          let curr = anchor || (rem.length ? rem.shift() : null);
+          if (curr && !anchor) out.push(curr);
+          while (rem.length > 0) {
+            let bestI = 0, bestD = Infinity;
+            for (let i = 0; i < rem.length; i++) {
+              const d = curr ? haversineKm(curr.lat, curr.lng, rem[i].lat, rem[i].lng) : 0;
+              if (d < bestD) { bestD = d; bestI = i; }
+            }
+            curr = rem.splice(bestI, 1)[0];
+            out.push(curr);
+          }
+          return out;
+        };
+
+        const orderedMorning = sortChain(morningGroup, null);
+        const orderedMiddle = sortChain(middleGroup, orderedMorning[orderedMorning.length - 1] || null);
+        const orderedLate = sortChain(lateGroup, orderedMiddle[orderedMiddle.length - 1] || orderedMorning[orderedMorning.length - 1] || null);
+        return [...orderedMorning, ...orderedMiddle, ...orderedLate];
+      });
+
+      recomputeScheduledTimes(startTimeStr);
+      renderScheduledPreview();
+      renderPlannerMapLayers();
+      document.getElementById("plannerResultSection").classList.remove("hidden");
+      showToast(`✨ 已自動將 ${plannerSpots.length} 個景點分群排入 ${plannerScheduledDays.length} 天順路行程！`);
+    }
+
+    function recomputeScheduledTimes(startTimeStr) {
+      const baseStart = startTimeStr || document.getElementById("inputPlannerStartTime").value || "09:00";
+      plannerScheduledDays.forEach(dayList => {
+        let currTime = baseStart;
+        dayList.forEach((sp, idx) => {
+          let travelMins = 0;
+          if (idx > 0) {
+            const distKm = haversineKm(dayList[idx - 1].lat, dayList[idx - 1].lng, sp.lat, sp.lng);
+            travelMins = Math.max(10, Math.min(75, Math.round((distKm * 1.35 / 18) * 60 + 10)));
+            currTime = shiftTimeString(currTime, travelMins);
+          }
+          sp.travelMins = travelMins;
+          sp.startTime = currTime;
+          currTime = shiftTimeString(currTime, Number(sp.dur) || 90);
+        });
+      });
+    }
+
+    function renderScheduledPreview() {
+      const box = document.getElementById("plannerScheduledDaysBox");
+      box.innerHTML = plannerScheduledDays.map((dayList, dIdx) => {
+        const color = DAY_ROUTE_COLORS[dIdx % DAY_ROUTE_COLORS.length];
+        return `
+          <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-2xs">
+            <div class="px-3.5 py-2 border-b border-slate-200 flex items-center justify-between" style="border-left: 5px solid ${color};">
+              <span class="font-black text-xs sm:text-sm text-slate-900">Day ${dIdx + 1}（共 ${dayList.length} 站・已順路排序）</span>
+              <span class="text-[11px] font-bold" style="color: ${color};">● 地圖標記顏色</span>
+            </div>
+            <div class="p-2.5 space-y-1.5">
+              ${dayList.map((sp, sIdx) => `
+                <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-slate-50 border border-slate-200/70 text-xs">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="font-mono font-black text-blue-700 bg-blue-50 px-2 py-0.5 rounded shrink-0">${escapeHtml(sp.startTime)}</span>
+                    <div class="min-w-0">
+                      <p class="font-bold text-slate-900 truncate">${escapeHtml(sp.name)} <span class="text-[10px] font-normal text-slate-500">(${sp.dur}分)</span></p>
+                      ${sp.travelMins ? `<p class="text-[10px] text-slate-500">🚃 距前一站預估移動約 ${sp.travelMins} 分鐘</p>` : ""}
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" data-move-spot="up" data-d="${dIdx}" data-s="${sIdx}" class="px-1.5 py-0.5 rounded bg-white border text-[11px] hover:bg-slate-100">↑</button>
+                    <button type="button" data-move-spot="down" data-d="${dIdx}" data-s="${sIdx}" class="px-1.5 py-0.5 rounded bg-white border text-[11px] hover:bg-slate-100">↓</button>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      box.querySelectorAll("[data-move-spot]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const dir = btn.getAttribute("data-move-spot");
+          const d = parseInt(btn.getAttribute("data-d"), 10);
+          const s = parseInt(btn.getAttribute("data-s"), 10);
+          const list = plannerScheduledDays[d];
+          if (dir === "up" && s > 0) {
+            [list[s - 1], list[s]] = [list[s], list[s - 1]];
+          } else if (dir === "down" && s < list.length - 1) {
+            [list[s + 1], list[s]] = [list[s], list[s + 1]];
+          }
+          recomputeScheduledTimes();
+          renderScheduledPreview();
+          renderPlannerMapLayers();
+        });
+      });
+    }
+
+    function applyScheduledDaysToApp() {
+      if (!plannerScheduledDays.length) {
+        showToast("請先點擊「✨ 一鍵自動分天＋順路排程」");
+        return;
+      }
+      const newDays = plannerScheduledDays.map((dayList, idx) => {
+        const morningItems = [], lunchItems = [], afternoonItems = [], dinnerItems = [];
+        let hotelName = "市區精選飯店";
+        dayList.forEach(sp => {
+          if (sp.cat === "住宿") { hotelName = sp.name; return; }
+          const hr = parseInt((sp.startTime || "09:00").split(":")[0], 10);
+          const line = `${sp.startTime} ${sp.name}（預估停留 ${sp.dur} 分鐘${sp.travelMins ? `｜前段移動約 ${sp.travelMins} 分` : ""}）`;
+          if (sp.pref === "lunch" || (sp.cat === "餐廳" && hr >= 11 && hr <= 13)) lunchItems.push(line);
+          else if (sp.pref === "dinner" || (sp.cat === "餐廳" && hr >= 17)) dinnerItems.push(line);
+          else if (hr < 12) morningItems.push(line);
+          else afternoonItems.push(line);
+        });
+        const first = dayList[0] || { lat: 35.68, lng: 139.76, name: "目的地" };
+        return {
+          date: `Day ${idx + 1}`,
+          city: dayList.slice(0, 2).map(s => s.name).join("・"),
+          lat: first.lat,
+          lon: first.lng,
+          sunrise: "05:50",
+          sunset: "17:45",
+          goldenHour: "17:00–17:50",
+          weatherDesc: "晴時多雲（點擊上方可同步即時氣象）",
+          departure: `${dayList[0]?.startTime || "09:00"} 飯店出發前往「${first.name}」`,
+          breakfast: "07:30 飯店早餐",
+          morning: morningItems.join("\n") || "-",
+          morningPlanB: "若遇雨天可優先調整為周邊室內商場或美術館",
+          lunch: lunchItems.join("\n") || "當地周邊精選餐廳",
+          afternoon: afternoonItems.join("\n") || "-",
+          afternoonPlanB: "若體力不足可彈性略過部分站點或改搭計程車",
+          dinner: dinnerItems.join("\n") || "周邊特色晚餐",
+          dinnerPlanB: "-",
+          hotel: hotelName,
+          mapUrl: `https://www.google.com/maps/search/?api=1&query=${first.lat},${first.lng}`
+        };
+      });
+
+      const newLinks = plannerSpots.map(sp => ({
+        category: sp.cat === "餐廳" ? "景點" : sp.cat,
+        name: sp.name,
+        jpName: sp.name,
+        address: `座標：${sp.lat.toFixed(4)}, ${sp.lng.toFixed(4)}`,
+        url: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(sp.name)}`,
+        mapUrl: `https://www.google.com/maps/search/?api=1&query=${sp.lat},${sp.lng}`,
+        backupPlan: "",
+        note: `地圖自動排程匯入（預估停留 ${sp.dur} 分鐘）`,
+        phraseType: sp.cat === "住宿" ? "checkin" : "go"
+      }));
+
+      appState.days = newDays;
+      appState.links = newLinks;
+      appState.title = `地圖自動排程 ${newDays.length} 日遊行程`;
+      appState.subtitle = `由地圖選點引擎自動分天順路排程｜共 ${plannerSpots.length} 個精選地點`;
+      appState.sourceFileName = "地圖自動排程產出.xlsx";
+      slotStates = {};
+      document.getElementById("inputTripTitle").value = appState.title;
+      document.getElementById("inputTripSubtitle").value = appState.subtitle;
+      document.getElementById("importStatusTitle").textContent = "目前載入：地圖自動排程產出";
+      document.getElementById("importStatusMeta").textContent = `共 ${newDays.length} 天行程・${plannerSpots.length} 個地圖景點（可直接匯出 Excel 或分享 LINE）`;
+
+      renderAll();
+      switchActiveTab("itinerary");
+      showToast("🚀 已將自動排程套用至隨身手冊！現在可直接點「下載 Excel 範本」或「LINE 分享」！");
+    }
+
+    function parseGoogleMapsUrl(rawUrl) {
+      const url = String(rawUrl || "").trim();
+      let lat = null, lng = null, name = "";
+      const atMatch = url.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+      const dMatch = url.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
+      const qMatch = url.match(/[?&]q=(-?\d+\.\d+),(-?\d+\.\d+)/);
+      if (dMatch) { lat = parseFloat(dMatch[1]); lng = parseFloat(dMatch[2]); }
+      else if (atMatch) { lat = parseFloat(atMatch[1]); lng = parseFloat(atMatch[2]); }
+      else if (qMatch) { lat = parseFloat(qMatch[1]); lng = parseFloat(qMatch[2]); }
+
+      const placeMatch = url.match(/\/place\/([^/@?]+)/);
+      if (placeMatch) {
+        try { name = decodeURIComponent(placeMatch[1].replace(/\+/g, " ")); } catch (e) { name = placeMatch[1]; }
+      }
+      return { lat, lng, name };
+    }
+
     function renderAll() {
       document.getElementById("previewContainer").className = `theme-${appState.theme} flex-1 flex flex-col`;
       document.getElementById("previewTitle").textContent = appState.title;
@@ -3023,6 +3548,119 @@
         renderSosPanel();
         showToast("已儲存遺失物受理番號至本機！");
       });
+
+      // v5.0 Map Planner Event Listeners
+      renderPlannerPocket();
+      const openPlannerTab = () => { switchActiveTab("planner"); window.scrollTo({ top: 0, behavior: "smooth" }); };
+      document.getElementById("btnQuickOpenPlanner").addEventListener("click", openPlannerTab);
+      document.getElementById("btnSidebarOpenPlanner").addEventListener("click", openPlannerTab);
+
+      document.querySelectorAll("[data-planner-preset]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const key = btn.getAttribute("data-planner-preset");
+          plannerSpots = JSON.parse(JSON.stringify(PLANNER_PRESETS[key] || PLANNER_PRESETS.tokyo));
+          plannerScheduledDays = [];
+          document.getElementById("plannerResultSection").classList.add("hidden");
+          renderPlannerPocket();
+          renderPlannerMapLayers();
+          showToast(`已載入「${key === "tokyo" ? "東京經典" : "京阪神"}」示範景點，點擊「一鍵自動排程」試試看！`);
+        });
+      });
+
+      document.getElementById("btnPlannerClearAll").addEventListener("click", () => {
+        plannerSpots = [];
+        plannerScheduledDays = [];
+        document.getElementById("plannerResultSection").classList.add("hidden");
+        renderPlannerPocket();
+        renderPlannerMapLayers();
+        showToast("已清空口袋清單");
+      });
+
+      document.getElementById("btnPlannerSearch").addEventListener("click", async () => {
+        const q = document.getElementById("inputPlannerSearch").value.trim();
+        if (!q) { showToast("請輸入欲搜尋的景點名稱"); return; }
+        const resBox = document.getElementById("plannerSearchResults");
+        resBox.classList.remove("hidden");
+        resBox.innerHTML = `<p class="text-xs text-slate-500 p-2">🔍 正在搜尋「${escapeHtml(q)}」...</p>`;
+        try {
+          const resp = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=5`);
+          if (!resp.ok) throw new Error("net");
+          const data = await resp.json();
+          const feats = (data && data.features) || [];
+          if (!feats.length) {
+            resBox.innerHTML = `<p class="text-xs text-slate-500 p-2">找不到相關地點，請試著輸入日文/英文地名或直接點擊地圖插旗！</p>`;
+            return;
+          }
+          resBox.innerHTML = feats.map((ft, idx) => {
+            const p = ft.properties || {};
+            const title = p.name || q;
+            const sub = [p.city, p.state, p.country].filter(Boolean).join(", ");
+            const [lng, lat] = ft.geometry.coordinates;
+            return `<button type="button" data-pick-res="${idx}" data-lat="${lat}" data-lng="${lng}" data-name="${escapeHtml(title)}" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-indigo-50 text-xs flex justify-between items-center">
+              <span><strong>${escapeHtml(title)}</strong> <span class="text-slate-500">${escapeHtml(sub)}</span></span>
+              <span class="text-indigo-600 font-bold shrink-0">＋ 加入</span>
+            </button>`;
+          }).join("");
+          resBox.querySelectorAll("[data-pick-res]").forEach(b => {
+            b.addEventListener("click", () => {
+              const name = b.getAttribute("data-name");
+              const lat = parseFloat(b.getAttribute("data-lat"));
+              const lng = parseFloat(b.getAttribute("data-lng"));
+              plannerSpots.push({ id: "sp_" + Date.now(), name, cat: "景點", pref: "any", dur: 90, lat, lng });
+              resBox.classList.add("hidden");
+              document.getElementById("inputPlannerSearch").value = "";
+              renderPlannerPocket();
+              renderPlannerMapLayers();
+              showToast(`已將「${name}」加入口袋清單！`);
+            });
+          });
+        } catch (err) {
+          resBox.innerHTML = `<p class="text-xs text-amber-800 p-2">⚠️ 免費地點搜尋服務目前無法連線，請直接「點擊地圖」或「貼上 Google Maps 網址」加入景點！</p>`;
+        }
+      });
+
+      document.getElementById("btnPlannerParseGmap").addEventListener("click", () => {
+        const raw = document.getElementById("inputPlannerGmapUrl").value.trim();
+        if (!raw) { showToast("請先貼上 Google Maps 網址"); return; }
+        const parsed = parseGoogleMapsUrl(raw);
+        if (parsed.lat !== null && parsed.lng !== null) {
+          const name = parsed.name || `Google Maps 地點 #${plannerSpots.length + 1}`;
+          plannerSpots.push({ id: "sp_" + Date.now(), name, cat: "景點", pref: "any", dur: 90, lat: parsed.lat, lng: parsed.lng });
+          document.getElementById("inputPlannerGmapUrl").value = "";
+          renderPlannerPocket();
+          renderPlannerMapLayers();
+          showToast(`📌 已成功從 Google Maps 網址解析「${name}」並加入口袋！`);
+        } else {
+          showToast("此網址未包含明確 @經緯度（手機短網址請先在瀏覽器展開成完整網址再貼上）");
+        }
+      });
+
+      document.getElementById("btnAddPlannerSpot").addEventListener("click", () => {
+        const name = document.getElementById("inputSpotName").value.trim();
+        const coords = document.getElementById("inputSpotCoords").value.trim().split(/[,，\s]+/);
+        const lat = parseFloat(coords[0]);
+        const lng = parseFloat(coords[1]);
+        if (!name || isNaN(lat) || isNaN(lng)) {
+          showToast("請輸入景點名稱並點擊地圖帶入座標（或手動輸入 緯度, 經度）");
+          return;
+        }
+        plannerSpots.push({
+          id: "sp_" + Date.now(),
+          name,
+          cat: document.getElementById("selectSpotCat").value,
+          pref: document.getElementById("selectSpotPref").value,
+          dur: parseInt(document.getElementById("selectSpotDur").value, 10) || 90,
+          lat,
+          lng
+        });
+        document.getElementById("inputSpotName").value = "";
+        renderPlannerPocket();
+        renderPlannerMapLayers();
+        showToast(`已將「${name}」加入口袋清單！`);
+      });
+
+      document.getElementById("btnRunAutoSchedule").addEventListener("click", runSmartAutoSchedule);
+      document.getElementById("btnApplyScheduleToApp").addEventListener("click", applyScheduledDaysToApp);
 
       document.getElementById("btnCopyHtml").addEventListener("click", () => {
         const ta = document.createElement("textarea"); ta.value = generateStandaloneHtmlString();
