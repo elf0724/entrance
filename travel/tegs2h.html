@@ -71,9 +71,10 @@
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
 
-  <!-- Top Navigation & Action Bar -->
+  <!-- Top Navigation & Action Bar (v5.2 Slim Single-Row on Mobile + Full Bar on Desktop) -->
   <header id="topHeaderBar" class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+    <!-- Desktop Header (lg+) -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 hidden lg:flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center shadow-inner shrink-0">
           <i data-lucide="compass" class="w-5 h-5 text-white"></i>
@@ -81,9 +82,9 @@
         <div>
           <div class="flex flex-wrap items-center gap-2">
             <h1 class="font-bold text-base sm:text-lg tracking-tight">旅遊行程表 → 互動式 HTML 產生器</h1>
-            <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-semibold">v5.1 智慧地圖排程修正版</span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-semibold">v5.2 手機極簡瘦身版</span>
           </div>
-          <p class="text-xs text-slate-400 hidden sm:block">3秒大字精簡卡片・防呆紅黃警示標籤・底部單手導覽列・LINE 免傳檔分享・多人分帳與日文問路卡</p>
+          <p class="text-xs text-slate-400">3秒大字精簡卡片・手機抽屜式設定・地圖自動排程・LINE 免傳檔分享・多人分帳與日文問路卡</p>
         </div>
       </div>
 
@@ -118,37 +119,79 @@
         </button>
       </div>
     </div>
+
+    <!-- Mobile Single-Row Slim Header (< lg) -->
+    <div class="flex lg:hidden items-center justify-between gap-2 px-3 py-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center shrink-0">
+          <i data-lucide="compass" class="w-4 h-4 text-white"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="font-extrabold text-sm tracking-tight truncate">旅遊行程手冊</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold shrink-0">v5.2</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btnMobileTopSos" type="button" aria-label="SOS 應急卡" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-rose-600 hover:bg-rose-500 text-white shadow-xs transition">
+          <span>🚨</span>
+          <span class="hidden min-[380px]:inline">SOS</span>
+        </button>
+        <button id="btnMobileTopShare" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-xs transition">
+          <span>📤</span>
+          <span>分享</span>
+        </button>
+        <button id="btnMobileOpenToolsDrawer" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition">
+          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-sky-400"></i>
+          <span>設定</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dual-Mode Switcher (< lg): Handbook vs Map Planner -->
+    <div id="mobileModeBar" class="lg:hidden bg-slate-800/95 border-t border-slate-700/80 px-3 py-1.5">
+      <div class="grid grid-cols-2 gap-1.5 bg-slate-900/90 p-1 rounded-xl border border-slate-700/80">
+        <button id="btnMobileModeHandbook" type="button" class="py-1.5 px-2 rounded-lg text-xs font-extrabold bg-blue-600 text-white shadow-xs transition flex items-center justify-center gap-1">
+          <span>📖 看隨身手冊</span>
+        </button>
+        <button id="btnMobileModePlanner" type="button" class="py-1.5 px-2 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition flex items-center justify-center gap-1">
+          <span>🗺️ 地圖排行程</span>
+        </button>
+      </div>
+    </div>
   </header>
 
   <!-- Mobile Pure Viewer Mode Top Banner -->
-  <div id="mobileViewerBanner" class="hidden bg-emerald-950 text-emerald-100 border-b border-emerald-800 px-4 py-2.5 sticky top-0 z-30">
-    <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
-      <div class="flex items-center gap-2">
-        <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/40">📱 手機隨身手冊模式</span>
+  <div id="mobileViewerBanner" class="hidden bg-emerald-950 text-emerald-100 border-b border-emerald-800 px-3 sm:px-4 py-2 sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto flex items-center justify-between gap-1.5 text-xs">
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/40 text-[11px]">📱 純瀏覽</span>
         <span class="text-emerald-200/90 hidden sm:inline">已啟用大字精簡卡片與底部單手導覽列</span>
       </div>
-      <div class="flex flex-wrap items-center gap-1.5">
-        <button id="btnMobileBannerSos" type="button" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-extrabold transition">
-          🚨 SOS 遺失物
+      <div class="flex items-center gap-1 sm:gap-1.5 overflow-x-auto">
+        <button id="btnMobileBannerSos" type="button" class="px-2 sm:px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-extrabold shrink-0 transition">
+          🚨 SOS
         </button>
-        <button id="btnSyncProgressToLine" type="button" class="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold transition">
-          📤 同步進度給旅伴
+        <button id="btnSyncProgressToLine" type="button" class="px-2 sm:px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold shrink-0 transition">
+          📤 同步<span class="hidden sm:inline">進度給旅伴</span>
         </button>
-        <button id="btnSaveToPhoneLocal" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-semibold transition">
-          📌 釘選於此手機
+        <button id="btnSaveToPhoneLocal" type="button" class="px-2 sm:px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-semibold shrink-0 transition">
+          📌 釘選<span class="hidden sm:inline">於此手機</span>
         </button>
-        <button id="btnExitViewerMode" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium transition">
-          ⚙️ 編輯面板
+        <button id="btnExitViewerMode" type="button" class="px-2 sm:px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium shrink-0 transition">
+          ⚙️ 編輯<span class="hidden sm:inline">面板</span>
         </button>
       </div>
     </div>
   </div>
 
   <!-- Main Workspace Container -->
-  <main id="mainWorkspaceGrid" class="max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-5 pb-24 lg:pb-6 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+  <main id="mainWorkspaceGrid" class="max-w-7xl w-full mx-auto px-2.5 sm:px-6 py-3 sm:py-5 pb-24 lg:pb-6 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
 
-    <!-- Left Column: Data Source & Customization Controls (4 cols on desktop) -->
-    <aside id="leftEditorAside" class="lg:col-span-4 space-y-5">
+    <!-- Left Column: Data Source & Customization Controls (4 cols on desktop; opens inside Mobile Tools Drawer on < lg) -->
+    <aside id="leftEditorAside" class="hidden lg:block lg:col-span-4 space-y-5">
 
       <!-- Card 1: Data Import -->
       <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5 space-y-4">
@@ -278,22 +321,22 @@
     <section id="rightPreviewSection" class="lg:col-span-8 flex flex-col">
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex-1 flex flex-col">
 
-        <!-- Preview Top Bar -->
-        <div class="bg-slate-50 border-b border-slate-200 px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <span class="hidden sm:flex gap-1.5">
+        <!-- Preview Top Bar (Compact 1-row on mobile) -->
+        <div class="bg-slate-50 border-b border-slate-200 px-3 sm:px-4 py-2 flex items-center justify-between gap-2">
+          <div class="hidden sm:flex items-center gap-2 shrink-0">
+            <span class="flex gap-1.5">
               <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
               <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
               <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
             </span>
             <span class="text-xs font-bold text-slate-700">互動式隨身手冊預覽</span>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button id="btnRefreshWeather" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 transition">
+          <div class="flex items-center justify-between sm:justify-end gap-1.5 sm:gap-2 w-full sm:w-auto">
+            <button id="btnRefreshWeather" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 shrink-0 transition">
               <i data-lucide="cloud-sun" class="w-3.5 h-3.5"></i>
-              <span id="weatherStatusBtnText">更新氣象光影</span>
+              <span id="weatherStatusBtnText">更新氣象<span class="hidden sm:inline">光影</span></span>
             </button>
-            <select id="selectTransportOption" class="text-xs rounded-lg border border-slate-300 px-2 py-1 bg-white text-slate-700 font-medium">
+            <select id="selectTransportOption" class="text-xs rounded-lg border border-slate-300 px-2 py-1 bg-white text-slate-700 font-medium min-w-0 flex-1 sm:flex-none max-w-[65vw] sm:max-w-none truncate">
               <option value="planA" selected>交通方案 A：浪漫特快直達 (¥2,470)</option>
               <option value="planB">交通方案 B：JR 東海道線轉乘 (¥1,890)</option>
               <option value="both">兩者皆列出計入</option>
@@ -304,29 +347,37 @@
         <!-- Rendered Interactive App Area -->
         <div id="previewContainer" class="theme-indigo flex-1 flex flex-col">
 
-          <!-- Hero Banner inside Preview -->
-          <div style="background-color: var(--brand-bg);" class="text-white px-4 sm:px-7 py-5 sm:py-6 transition-colors">
-            <div class="flex flex-wrap items-start justify-between gap-3">
-              <div class="space-y-1">
-                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-white/90 text-[11px] font-semibold">
+          <!-- Hero Banner inside Preview (Slim on Mobile, Full KPI Grid on sm+) -->
+          <div style="background-color: var(--brand-bg);" class="text-white px-3.5 sm:px-7 py-3.5 sm:py-6 transition-colors">
+            <div class="flex flex-wrap items-start justify-between gap-2 sm:gap-3">
+              <div class="space-y-0.5 sm:space-y-1 min-w-0 flex-1">
+                <div class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-white/90 text-[11px] font-semibold">
                   <i data-lucide="plane" class="w-3.5 h-3.5"></i>
-                  <span>Interactive Travel Companion v5.1</span>
+                  <span>Interactive Travel Companion v5.2</span>
                 </div>
-                <h2 id="previewTitle" class="text-lg sm:text-2xl font-black tracking-tight">日本東京・鎌倉・箱根經典四日遊（公開示範範本）</h2>
-                <p id="previewSubtitle" class="text-xs sm:text-sm text-white/80">Day 1 – Day 4 (週五至週一)｜東京淺草晴空塔・鎌倉江之島・箱根蘆之湖溫泉之旅</p>
+                <h2 id="previewTitle" class="text-base sm:text-2xl font-black tracking-tight leading-snug">日本東京・鎌倉・箱根經典四日遊（公開示範範本）</h2>
+                <p id="previewSubtitle" class="text-[11px] sm:text-sm text-white/80 line-clamp-1 sm:line-clamp-none">Day 1 – Day 4 (週五至週一)｜東京淺草晴空塔・鎌倉江之島・箱根蘆之湖溫泉之旅</p>
               </div>
 
               <!-- Quick Search Box -->
-              <div class="w-full sm:w-52">
+              <div class="w-full sm:w-52 mt-1 sm:mt-0">
                 <div class="relative">
-                  <input id="inputPreviewSearch" type="text" placeholder="快搜車站、景點、備案..." class="w-full text-xs rounded-xl bg-white/15 hover:bg-white/20 focus:bg-white text-white focus:text-slate-900 placeholder-white/75 focus:placeholder-slate-400 px-3 py-2 pl-8 border border-white/20 focus:outline-none transition" />
-                  <i data-lucide="search" class="w-3.5 h-3.5 text-white/70 absolute left-2.5 top-2.5 pointer-events-none"></i>
+                  <input id="inputPreviewSearch" type="text" placeholder="快搜車站、景點、備案..." class="w-full text-xs rounded-xl bg-white/15 hover:bg-white/20 focus:bg-white text-white focus:text-slate-900 placeholder-white/75 focus:placeholder-slate-400 px-3 py-1.5 sm:py-2 pl-8 border border-white/20 focus:outline-none transition" />
+                  <i data-lucide="search" class="w-3.5 h-3.5 text-white/70 absolute left-2.5 top-2 sm:top-2.5 pointer-events-none"></i>
                 </div>
               </div>
             </div>
 
-            <!-- 4 KPI Summary Cards -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-4">
+            <!-- Mobile Compact 1-Line KPI Strip (< sm) -->
+            <div id="mobileKpiStrip" class="flex sm:hidden flex-wrap items-center gap-1.5 mt-2.5 text-[11px] font-bold">
+              <span class="px-2 py-0.5 rounded-lg bg-white/15 border border-white/15">📅 <span id="mobileKpiDays">4 天 3 夜</span></span>
+              <span class="px-2 py-0.5 rounded-lg bg-white/15 border border-white/15">🚃 <span id="mobileKpiTransport">¥16,810</span></span>
+              <span class="px-2 py-0.5 rounded-lg bg-white/15 border border-white/15">💰 <span id="mobileKpiSplit">NT$ 32,246</span></span>
+              <span class="px-2 py-0.5 rounded-lg bg-white/15 border border-white/15">🎫 <span id="mobileKpiVoucher">3 張憑證</span></span>
+            </div>
+
+            <!-- Desktop 4 KPI Summary Cards (sm+) -->
+            <div class="hidden sm:grid sm:grid-cols-4 gap-2.5 mt-4">
               <div class="bg-white/10 backdrop-blur-sm rounded-xl p-2.5 sm:p-3 border border-white/15">
                 <p class="text-[11px] text-white/75">行程天數</p>
                 <p id="kpiDays" class="text-base sm:text-lg font-extrabold mt-0.5">4 天 3 夜</p>
@@ -389,52 +440,15 @@
           <!-- Tab Content Panels -->
           <div class="p-3 sm:p-5 flex-1 bg-slate-50/70 overflow-y-auto custom-scrollbar">
 
-            <!-- Panel 1: Daily Itinerary Timeline (v4.0 Glanceable Card Mode + Smart Alert Badges + Radar + Plan A/B) -->
-            <div id="panelItinerary" class="space-y-4">
+            <!-- Panel 1: Daily Itinerary Timeline (v5.2 Mobile-First Clean First Screen) -->
+            <div id="panelItinerary" class="space-y-3 sm:space-y-4">
 
-              <!-- Compact Now & Next Radar -->
-              <div class="bg-slate-900 text-white rounded-2xl p-3.5 sm:p-4 shadow-sm border border-slate-800 space-y-2.5">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <div class="flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <h3 class="font-bold text-xs sm:text-sm tracking-tight">⏱️ 即時轉乘導航雷達 (Now &amp; Next)</h3>
-                  </div>
-                  <select id="selectSimTime" class="text-xs rounded-lg bg-slate-800 text-amber-300 border border-slate-700 px-2.5 py-1 font-semibold focus:outline-none">
-                    <option value="day2_morning">Day 2 (08:30) 新宿往鎌倉</option>
-                    <option value="day2_afternoon" selected>Day 2 (14:10) 鎌倉江之電轉乘</option>
-                    <option value="day3_morning">Day 3 (09:15) 浪漫特快往箱根</option>
-                    <option value="day3_afternoon">Day 3 (16:15) 蘆之湖夕陽返程</option>
-                    <option value="day4_dawn">Day 4 (14:30) 上野往成田機場</option>
-                  </select>
-                </div>
-                <div id="radarContentBox" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5"></div>
-              </div>
-
-              <!-- v4.0 Primary Mode Bar: Glanceable Big-Font Mode vs. Full Detail Mode + Plan A/B -->
-              <div class="bg-white rounded-2xl border border-slate-200 p-2.5 sm:p-3 shadow-2xs space-y-2.5">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <!-- Card Density Switcher (NEW v4.0) -->
-                  <div class="inline-flex items-center rounded-xl bg-slate-100 p-1 border border-slate-200 w-full sm:w-auto">
-                    <button type="button" data-view-density="glance" class="view-density-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-extrabold bg-slate-900 text-white shadow-xs transition">
-                      📱 旅途大字簡版
-                    </button>
-                    <button type="button" data-view-density="detail" class="view-density-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
-                      📄 完整詳情版
-                    </button>
-                  </div>
-
-                  <!-- Plan A / Plan B Mode Switcher -->
-                  <div class="inline-flex items-center rounded-xl bg-slate-100 p-1 border border-slate-200 w-full sm:w-auto">
-                    <button type="button" data-plan-mode="A" class="plan-mode-btn flex-1 sm:flex-none px-2.5 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white transition">主案 A</button>
-                    <button type="button" data-plan-mode="B" class="plan-mode-btn flex-1 sm:flex-none px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">☔ 備案 B</button>
-                    <button type="button" data-plan-mode="both" class="plan-mode-btn flex-1 sm:flex-none px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">並列對照</button>
-                  </div>
-                </div>
-
-                <!-- Day Filter Pills + Dynamic Sync / SOS Bar -->
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
-                  <div id="dayFilterBar" class="flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
-                  <div class="flex items-center gap-1.5 shrink-0">
+              <!-- v5.2 Day-First Compact Toolbar (Day Filter always first; Density/Plan/Sync collapsible on mobile) -->
+              <div class="bg-white rounded-2xl border border-slate-200 p-2.5 sm:p-3 shadow-2xs space-y-2">
+                <!-- Day Filter Pills (Always Visible Top Row) -->
+                <div class="flex items-center justify-between gap-2">
+                  <div id="dayFilterBar" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 flex-1"></div>
+                  <div class="hidden sm:flex items-center gap-1.5 shrink-0">
                     <button id="btnItinerarySyncShare" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 transition">
                       <span>📤 同步調度給旅伴</span>
                     </button>
@@ -443,7 +457,71 @@
                     </button>
                   </div>
                 </div>
+
+                <!-- Density + Plan A/B + Mobile Sync (Collapsed by default on mobile, open on sm+) -->
+                <details id="itineraryToolsDetails" class="group border-t border-slate-100 pt-1.5">
+                  <summary class="flex sm:hidden items-center justify-between text-[11px] font-bold text-slate-600 cursor-pointer list-none select-none py-0.5">
+                    <span class="flex items-center gap-1.5">
+                      <span>⚙️ 顯示模式・備案・同步</span>
+                      <span id="mobileToolbarStatusBadge" class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">大字簡版・主案A</span>
+                    </span>
+                    <span class="text-blue-600 group-open:hidden">展開 ▾</span>
+                    <span class="text-slate-400 hidden group-open:inline">收合 ▴</span>
+                  </summary>
+                  <div class="pt-2 sm:pt-0.5 flex flex-wrap items-center justify-between gap-2">
+                    <!-- Card Density Switcher -->
+                    <div class="inline-flex items-center rounded-xl bg-slate-100 p-1 border border-slate-200 w-full sm:w-auto">
+                      <button type="button" data-view-density="glance" class="view-density-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-extrabold bg-slate-900 text-white shadow-xs transition">
+                        📱 旅途大字簡版
+                      </button>
+                      <button type="button" data-view-density="detail" class="view-density-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+                        📄 完整詳情版
+                      </button>
+                    </div>
+
+                    <!-- Plan A / Plan B Mode Switcher -->
+                    <div class="inline-flex items-center rounded-xl bg-slate-100 p-1 border border-slate-200 w-full sm:w-auto">
+                      <button type="button" data-plan-mode="A" class="plan-mode-btn flex-1 sm:flex-none px-2.5 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white transition">主案 A</button>
+                      <button type="button" data-plan-mode="B" class="plan-mode-btn flex-1 sm:flex-none px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">☔ 備案 B</button>
+                      <button type="button" data-plan-mode="both" class="plan-mode-btn flex-1 sm:flex-none px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">並列對照</button>
+                    </div>
+
+                    <!-- Mobile Sync & SOS Row inside collapsible options -->
+                    <div class="flex sm:hidden items-center gap-1.5 w-full pt-1">
+                      <button id="btnMobileItinerarySync" type="button" class="flex-1 inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 transition">
+                        <span>📤 同步調度給旅伴</span>
+                      </button>
+                      <button id="btnMobileItinerarySos" type="button" class="flex-1 inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-rose-600 hover:bg-rose-500 text-white shadow-2xs transition">
+                        <span>🚨 SOS 遺失物</span>
+                      </button>
+                    </div>
+                  </div>
+                </details>
               </div>
+
+              <!-- Collapsible Now & Next Radar (Collapsed by default on mobile to show Day 1 immediately) -->
+              <details id="radarDetails" class="bg-slate-900 text-white rounded-2xl shadow-sm border border-slate-800 group">
+                <summary class="px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center justify-between gap-2 cursor-pointer list-none select-none">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+                    <h3 class="font-bold text-xs sm:text-sm tracking-tight truncate">⏱️ 即時轉乘導航雷達 (Now &amp; Next)</h3>
+                  </div>
+                  <span class="text-[11px] font-bold text-amber-300 shrink-0 group-open:hidden">展開雷達 ▾</span>
+                  <span class="text-[11px] font-semibold text-slate-400 shrink-0 hidden group-open:inline">收合 ▴</span>
+                </summary>
+                <div class="px-3.5 pb-3.5 sm:px-4 sm:pb-4 space-y-2.5 border-t border-slate-800/80 pt-2.5">
+                  <div class="flex justify-end">
+                    <select id="selectSimTime" class="w-full sm:w-auto text-xs rounded-lg bg-slate-800 text-amber-300 border border-slate-700 px-2.5 py-1 font-semibold focus:outline-none">
+                      <option value="day2_morning">Day 2 (08:30) 新宿往鎌倉</option>
+                      <option value="day2_afternoon" selected>Day 2 (14:10) 鎌倉江之電轉乘</option>
+                      <option value="day3_morning">Day 3 (09:15) 浪漫特快往箱根</option>
+                      <option value="day3_afternoon">Day 3 (16:15) 蘆之湖夕陽返程</option>
+                      <option value="day4_dawn">Day 4 (14:30) 上野往成田機場</option>
+                    </select>
+                  </div>
+                  <div id="radarContentBox" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5"></div>
+                </div>
+              </details>
 
               <!-- Day Cards Container -->
               <div id="dayCardsContainer" class="space-y-5"></div>
@@ -728,14 +806,14 @@
 
             <!-- Panel 8 (v5.0): Interactive Map Spot Picker & Smart Auto-Scheduler -->
             <div id="panelPlanner" class="hidden space-y-4">
-              <!-- Intro Banner -->
-              <div class="bg-gradient-to-r from-indigo-900 via-blue-900 to-slate-900 text-white rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+              <!-- Intro Banner (Slim on Mobile) -->
+              <div class="bg-gradient-to-r from-indigo-900 via-blue-900 to-slate-900 text-white rounded-2xl p-3 sm:p-4 shadow-sm flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <div class="flex items-center gap-2">
-                    <span class="px-2 py-0.5 rounded-full bg-indigo-500/30 text-indigo-200 border border-indigo-400/40 text-[11px] font-extrabold">v5.0 免費開源地圖排程引擎</span>
+                  <div class="hidden sm:flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-full bg-indigo-500/30 text-indigo-200 border border-indigo-400/40 text-[11px] font-extrabold">v5.2 免費開源地圖排程引擎</span>
                   </div>
-                  <h3 class="font-black text-base sm:text-lg mt-1">🗺️ 地圖選點・自動順路排行程（免填 Excel）</h3>
-                  <p class="text-xs text-slate-300 mt-0.5">點擊地圖插旗、搜尋地名、或貼上 Google Maps 網址加入口袋景點，由程式自動「分天聚類＋順路排序＋推算時間」，排完一鍵轉成隨身手冊與 Excel！</p>
+                  <h3 class="font-black text-sm sm:text-lg sm:mt-1">🗺️ 地圖選點・自動順路排行程（免填 Excel）</h3>
+                  <p class="hidden sm:block text-xs text-slate-300 mt-0.5">點擊地圖插旗、搜尋地名、或貼上 Google Maps 網址加入口袋景點，由程式自動「分天聚類＋順路排序＋推算時間」，排完一鍵轉成隨身手冊與 Excel！</p>
                 </div>
               </div>
 
@@ -870,6 +948,50 @@
     </section>
 
   </main>
+
+  <!-- v5.2 Mobile Slide-Over Tools & Editor Drawer (< lg) -->
+  <div id="mobileToolsDrawer" class="fixed inset-0 z-50 hidden">
+    <div id="mobileToolsDrawerBackdrop" class="absolute inset-0 bg-slate-950/70 backdrop-blur-xs"></div>
+    <div class="absolute inset-y-0 right-0 w-full max-w-md bg-slate-100 shadow-2xl flex flex-col max-h-screen">
+      <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-sky-400"></i>
+          <span class="font-extrabold text-sm">設定・匯入 Excel・匯出工具</span>
+        </div>
+        <button id="btnCloseMobileToolsDrawer" type="button" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-3.5 space-y-4 pb-10">
+        <!-- Quick Export & Mode Actions -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-2xs space-y-2.5">
+          <p class="text-xs font-extrabold text-slate-800">⚡ 快捷工具</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnDrawerToggleViewer" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition">
+              <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+              <span>手機純瀏覽模式</span>
+            </button>
+            <button id="btnDrawerDownloadTemplate" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white transition">
+              <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-400"></i>
+              <span>下載 Excel 範本</span>
+            </button>
+            <button id="btnDrawerExportStandalone" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white transition">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>匯出獨立 .html</span>
+            </button>
+            <button id="btnDrawerCopyHtml" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition">
+              <i data-lucide="code" class="w-3.5 h-3.5 text-sky-600"></i>
+              <span>複製 HTML 碼</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Dynamic Mount Point for #leftEditorAside on Mobile -->
+        <div id="mobileAsideMount" class="space-y-4"></div>
+      </div>
+    </div>
+  </div>
 
   <!-- v4.0 Mobile Single-Hand Bottom Tab Bar (Thumb-Zone Navigation) -->
   <nav id="mobileBottomNav" aria-label="手機底部單手導覽列" class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_16px_rgba(15,23,42,0.08)] lg:hidden pb-safe">
@@ -1361,7 +1483,9 @@
       const bottomNav = document.getElementById("mobileBottomNav");
 
       if (isMobileViewerMode) {
+        if (typeof closeMobileToolsDrawer === "function") closeMobileToolsDrawer();
         aside.classList.add("hidden");
+        aside.classList.remove("lg:block");
         rightSec.classList.remove("lg:col-span-8");
         rightSec.classList.add("lg:col-span-12", "max-w-3xl", "mx-auto", "w-full");
         banner.classList.remove("hidden");
@@ -1369,7 +1493,7 @@
         topHeader.classList.add("hidden");
         bottomNav.classList.remove("lg:hidden");
       } else {
-        aside.classList.remove("hidden");
+        aside.classList.add("hidden", "lg:block");
         rightSec.classList.remove("lg:col-span-12", "max-w-3xl", "mx-auto", "w-full");
         rightSec.classList.add("lg:col-span-8");
         banner.classList.add("hidden");
@@ -1664,6 +1788,18 @@
           ? "bottom-tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-blue-600 bg-blue-50/90 font-extrabold transition"
           : "bottom-tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-900 font-semibold transition";
       });
+
+      const btnModeHb = document.getElementById("btnMobileModeHandbook");
+      const btnModePl = document.getElementById("btnMobileModePlanner");
+      if (btnModeHb && btnModePl) {
+        const isPlanner = activePreviewTab === "planner";
+        btnModeHb.className = !isPlanner
+          ? "py-1.5 px-2 rounded-lg text-xs font-extrabold bg-blue-600 text-white shadow-xs transition flex items-center justify-center gap-1"
+          : "py-1.5 px-2 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition flex items-center justify-center gap-1";
+        btnModePl.className = isPlanner
+          ? "py-1.5 px-2 rounded-lg text-xs font-extrabold bg-indigo-500 text-white shadow-xs transition flex items-center justify-center gap-1"
+          : "py-1.5 px-2 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition flex items-center justify-center gap-1";
+      }
 
       ["itinerary", "planner", "transport", "split", "wallet", "links", "checklist", "sos"].forEach(k => {
         const panel = document.getElementById("panel" + k.charAt(0).toUpperCase() + k.slice(1));
@@ -3057,6 +3193,16 @@
       document.getElementById("kpiPrebookCount").textContent = `${(appState.vouchers || []).length} 張離線憑證`;
       document.getElementById("kpiChecklistProgress").textContent = `檢核完成 ${pct}%`;
 
+      const mDays = document.getElementById("mobileKpiDays");
+      const mTrans = document.getElementById("mobileKpiTransport");
+      const mSplit = document.getElementById("mobileKpiSplit");
+      const mVouch = document.getElementById("mobileKpiVoucher");
+      if (mDays) mDays.textContent = `${dayCount} 天 ${Math.max(1, dayCount - 1)} 夜`;
+      if (mTrans) mTrans.textContent = "¥" + totalTransportJpy.toLocaleString();
+      if (mSplit) mSplit.textContent = "NT$ " + splitSummary.totalGroupTwd.toLocaleString();
+      if (mVouch) mVouch.textContent = `${(appState.vouchers || []).length} 張憑證`;
+      if (typeof updateMobileToolbarStatusBadge === "function") updateMobileToolbarStatusBadge();
+
       renderRadarBox();
       renderItineraryPanel();
       renderTransportPanel();
@@ -3410,9 +3556,78 @@
       });
     }
 
+    function updateMobileToolbarStatusBadge() {
+      const badge = document.getElementById("mobileToolbarStatusBadge");
+      if (!badge) return;
+      const dLabel = appState.viewDensity === "detail" ? "完整詳情" : "大字簡版";
+      const pLabel = appState.planMode === "B" ? "備案B" : (appState.planMode === "both" ? "並列對照" : "主案A");
+      badge.textContent = `${dLabel}・${pLabel}`;
+    }
+
+    function openMobileToolsDrawer() {
+      const drawer = document.getElementById("mobileToolsDrawer");
+      const mount = document.getElementById("mobileAsideMount");
+      const aside = document.getElementById("leftEditorAside");
+      if (!drawer || !mount || !aside) return;
+      mount.appendChild(aside);
+      aside.classList.remove("hidden");
+      drawer.classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function closeMobileToolsDrawer() {
+      const drawer = document.getElementById("mobileToolsDrawer");
+      const grid = document.getElementById("mainWorkspaceGrid");
+      const rightSec = document.getElementById("rightPreviewSection");
+      const aside = document.getElementById("leftEditorAside");
+      if (!drawer || !aside) return;
+      drawer.classList.add("hidden");
+      document.body.style.overflow = "";
+      if (grid && rightSec && aside.parentElement !== grid) {
+        grid.insertBefore(aside, rightSec);
+      }
+      if (isMobileViewerMode) {
+        aside.classList.add("hidden");
+        aside.classList.remove("lg:block");
+      } else {
+        aside.classList.add("hidden", "lg:block");
+      }
+    }
+
+    function syncMobileResponsiveDefaults() {
+      const isDesktop = window.innerWidth >= 1024;
+      const isSmUp = window.innerWidth >= 640;
+      const radarDetails = document.getElementById("radarDetails");
+      const toolsDetails = document.getElementById("itineraryToolsDetails");
+      if (radarDetails) radarDetails.open = isDesktop;
+      if (toolsDetails) toolsDetails.open = isSmUp;
+      if (isDesktop) closeMobileToolsDrawer();
+    }
+
     window.addEventListener("DOMContentLoaded", () => {
       loadSavedState();
       renderAll();
+      syncMobileResponsiveDefaults();
+      window.addEventListener("resize", () => {
+        if (window.innerWidth >= 1024) closeMobileToolsDrawer();
+      });
+
+      // v5.2 Mobile Slim Header, Dual-Mode Bar & Tools Drawer Bindings
+      const bindClick = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener("click", fn); };
+      bindClick("btnMobileTopSos", () => { switchActiveTab("sos"); showToast("🚨 已開啟 SOS 緊急應變／遺失物中心"); });
+      bindClick("btnMobileTopShare", () => document.getElementById("btnOpenShareQrModal").click());
+      bindClick("btnMobileOpenToolsDrawer", openMobileToolsDrawer);
+      bindClick("btnCloseMobileToolsDrawer", closeMobileToolsDrawer);
+      bindClick("mobileToolsDrawerBackdrop", closeMobileToolsDrawer);
+      bindClick("btnMobileModeHandbook", () => switchActiveTab("itinerary"));
+      bindClick("btnMobileModePlanner", () => { switchActiveTab("planner"); showToast("🗺️ 已切換至地圖排程模式"); });
+      bindClick("btnDrawerToggleViewer", () => { closeMobileToolsDrawer(); document.getElementById("btnToggleMobileViewerMode").click(); });
+      bindClick("btnDrawerDownloadTemplate", () => { closeMobileToolsDrawer(); document.getElementById("btnDownloadTemplate").click(); });
+      bindClick("btnDrawerExportStandalone", () => { closeMobileToolsDrawer(); document.getElementById("btnExportStandalone").click(); });
+      bindClick("btnDrawerCopyHtml", () => { closeMobileToolsDrawer(); document.getElementById("btnCopyHtml").click(); });
+      bindClick("btnMobileItinerarySync", () => document.getElementById("btnOpenShareQrModal").click());
+      bindClick("btnMobileItinerarySos", () => { switchActiveTab("sos"); showToast("🚨 已開啟 SOS 緊急應變／遺失物中心"); });
 
       // Drag & Drop File Upload
       const handleFile = (file) => {
@@ -3458,6 +3673,7 @@
         btn.addEventListener("click", () => {
           appState.viewDensity = btn.getAttribute("data-view-density");
           renderItineraryPanel();
+          updateMobileToolbarStatusBadge();
           if (window.lucide) window.lucide.createIcons();
           showToast(appState.viewDensity === "glance" ? "📱 已切換為「旅途大字簡版卡片」" : "📄 已切換為「完整詳情版」");
         });
@@ -3468,6 +3684,7 @@
         btn.addEventListener("click", () => {
           appState.planMode = btn.getAttribute("data-plan-mode");
           renderItineraryPanel();
+          updateMobileToolbarStatusBadge();
           if (window.lucide) window.lucide.createIcons();
         });
       });
